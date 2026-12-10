@@ -1,0 +1,5 @@
+# Real credentials stay on the server only
+api/config.local.php
+api/.simulate_db_down
+.env
+.DS_Store
