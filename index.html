@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Elf AI Workshop · Fifteen Puzzle</title>
+  <meta name="description" content="A vintage holiday Fifteen Puzzle with BFS, DFS and A* elf solvers.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preload" as="image" href="images/elf.svg">
+  <link rel="preload" as="image" href="images/reindeer.svg">
+  <link rel="preload" as="image" href="images/santa.svg">
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/online.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#board">Skip to puzzle board</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <h1>The Elf AI Workshop</h1>
+      <p class="tagline">A vintage holiday Fifteen Puzzle</p>
+    </div>
+    <div class="header-controls">
+      <label for="colorScheme">Theme</label>
+      <select id="colorScheme">
+        <option value="auto">Auto (time of day)</option>
+        <option value="day">Day</option>
+        <option value="night">Night</option>
+      </select>
+      <button type="button" id="soundBtn" aria-pressed="false">Start music</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Game ----------------------------------------------------------->
+    <section class="panel game-panel" aria-labelledby="gameHeading">
+      <h2 id="gameHeading">Workshop Puzzle</h2>
+
+      <form class="controls" id="setupForm">
+        <div class="field">
+          <label for="boardSize">Board size</label>
+          <select id="boardSize">
+            <option value="3">3 × 3</option>
+            <option value="4" selected>4 × 4</option>
+            <option value="6">6 × 6</option>
+            <option value="8">8 × 8</option>
+            <option value="10">10 × 10</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="imageMode">Picture</label>
+          <select id="imageMode">
+            <option value="elf">Elf workshop</option>
+            <option value="reindeer">Reindeer stable</option>
+            <option value="santa">Santa's study</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="difficulty">Difficulty</label>
+          <select id="difficulty">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="seed">Seed <span class="hint-text">(optional, replays a board)</span></label>
+          <input id="seed" type="number" inputmode="numeric" min="1" max="999999" placeholder="random">
+        </div>
+        <div class="button-row">
+          <button type="submit" id="shuffleBtn" class="primary">Shuffle</button>
+          <button type="button" id="resetBtn">Reset</button>
+          <button type="button" id="hintBtn">Magic hint (3 left)</button>
+        </div>
+      </form>
+
+      <p id="measureOut" class="measure">Difficulty is measured when a board is generated.</p>
+
+      <dl class="stats">
+        <div><dt>Time</dt><dd id="timeOut">0:00</dd></div>
+        <div><dt>Moves</dt><dd id="movesOut">0</dd></div>
+        <div><dt>Board</dt><dd id="boardOut">4 × 4</dd></div>
+        <div><dt>Seed</dt><dd id="seedOut">—</dd></div>
+      </dl>
+
+      <div class="board-wrap">
+        <div id="board" class="board" role="group" aria-label="Puzzle board" aria-describedby="boardHelp" tabindex="-1"></div>
+        <div id="celebration" class="celebration" aria-hidden="true"></div>
+      </div>
+      <p id="boardHelp" class="hint-text">
+        Click a highlighted tile, or Tab to a tile and press Enter. Arrow keys slide
+        a tile into the empty space.
+      </p>
+
+      <p id="status" class="status" role="status" aria-live="polite">Press Shuffle to start.</p>
+      <p id="saveStatus" class="status save-status" role="status" aria-live="polite">
+        Log in to save results to the workshop leaderboard.
+      </p>
+    </section>
+
+    <!-- Account ----------------------------------------------------------->
+    <section class="panel" aria-labelledby="accountHeading">
+      <h2 id="accountHeading">Elf Account</h2>
+      <div id="loggedOut">
+        <form id="authForm" class="controls">
+          <div class="field">
+            <label for="username">Username</label>
+            <input id="username" name="username" autocomplete="username" required
+                   minlength="3" maxlength="30" pattern="[A-Za-z0-9_]+">
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password"
+                   required minlength="8" maxlength="72">
+          </div>
+          <div class="button-row">
+            <button type="submit" class="primary">Log in</button>
+            <button type="button" id="registerBtn">Create account</button>
+          </div>
+        </form>
+        <p class="hint-text">Usernames: 3–30 letters, numbers or _. Passwords: at least 8 characters.</p>
+      </div>
+      <div id="loggedIn" hidden>
+        <p>Signed in as <strong id="whoName"></strong>.</p>
+        <dl class="stats">
+          <div><dt>Snowflake charms</dt><dd id="charmsOut">0</dd></div>
+          <div><dt>Story chapter</dt><dd id="chapterOut">1</dd></div>
+          <div><dt>Earned theme</dt><dd id="themeOut">Workshop</dd></div>
+          <div><dt>Completed runs</dt><dd id="completedOut">0</dd></div>
+        </dl>
+        <p id="themeReasonOut" class="hint-text"></p>
+        <button type="button" id="logoutBtn">Log out</button>
+      </div>
+      <p id="authStatus" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Elf Algorithm Lab ---------------------------------------------->
+    <section class="panel" aria-labelledby="labHeading">
+      <h2 id="labHeading">Elf Algorithm Lab</h2>
+      <p class="hint-text">
+        Runs BFS, DFS and A* on this run's <strong>starting board</strong>. The budget is the
+        maximum number of states an elf may expand. Hitting it is a <strong>cutoff</strong>,
+        never a solution, and it never counts as a win. Tip: 3 × 3 boards are tractable for all three.
+      </p>
+      <form id="labForm" class="controls">
+        <div class="field">
+          <label for="budget">Budget (states)</label>
+          <input id="budget" type="number" min="1" max="300000" value="200000" required>
+        </div>
+        <div class="field">
+          <label for="depthLimit">DFS depth limit</label>
+          <input id="depthLimit" type="number" min="1" max="80" value="20" required>
+        </div>
+        <div class="button-row">
+          <button type="submit" class="primary" id="labRunBtn">Run all three elves</button>
+        </div>
+      </form>
+      <div class="table-scroll" role="region" aria-labelledby="labCaption" tabindex="0">
+        <table class="data-table">
+          <caption id="labCaption">Algorithm results for the current starting board</caption>
+          <thead>
+            <tr>
+              <th scope="col">Elf</th>
+              <th scope="col">Result</th>
+              <th scope="col">States expanded</th>
+              <th scope="col">Peak frontier</th>
+              <th scope="col">Time (ms)</th>
+              <th scope="col">Solution length</th>
+            </tr>
+          </thead>
+          <tbody id="labBody">
+            <tr><td colspan="6">No runs yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p id="labStatus" class="status" role="status" aria-live="polite">Shuffle a board, then run the elves.</p>
+    </section>
+
+    <!-- Leaderboard -------------------------------------------------------->
+    <section class="panel" aria-labelledby="boardHeading">
+      <h2 id="boardHeading">Workshop Leaderboard</h2>
+      <p class="hint-text">Ranked by fewest moves, then fastest time, then earliest finish.
+        Each board size, difficulty and assistance level is ranked separately.</p>
+      <form id="scoreFilter" class="controls">
+        <div class="field">
+          <label for="lbSize">Board</label>
+          <select id="lbSize">
+            <option value="3">3 × 3</option><option value="4" selected>4 × 4</option>
+            <option value="6">6 × 6</option><option value="8">8 × 8</option><option value="10">10 × 10</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="lbDifficulty">Difficulty</label>
+          <select id="lbDifficulty">
+            <option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="lbAssisted">Hints</label>
+          <select id="lbAssisted">
+            <option value="0">Unassisted</option><option value="1">Assisted</option>
+          </select>
+        </div>
+        <div class="button-row"><button type="submit">Refresh scores</button></div>
+      </form>
+      <div class="table-scroll" role="region" aria-labelledby="scoresCaption" tabindex="0">
+        <table class="data-table">
+          <caption id="scoresCaption">Saved MySQL scores</caption>
+          <thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">Moves</th>
+            <th scope="col">Time</th><th scope="col">Picture</th><th scope="col">Finished</th></tr></thead>
+          <tbody id="scoresBody"><tr><td colspan="6">Loading…</td></tr></tbody>
+        </table>
+      </div>
+      <p id="lbStatus" class="status" role="status" aria-live="polite"></p>
+
+      <h3>This visit only <span class="hint-text">(NOT saved, cleared on reload)</span></h3>
+      <div class="table-scroll" role="region" aria-labelledby="visitCaption" tabindex="0">
+        <table class="data-table">
+          <caption id="visitCaption" class="visually-hidden">Unsaved results from this visit</caption>
+          <thead><tr><th scope="col">Board</th><th scope="col">Moves</th><th scope="col">Time</th>
+            <th scope="col">Hints</th><th scope="col">Why not saved</th></tr></thead>
+          <tbody id="visitBody"><tr><td colspan="5">None.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Gifts --------------------------------------------------------------->
+    <section class="panel" aria-labelledby="giftsHeading">
+      <h2 id="giftsHeading">Gift Inventory</h2>
+      <p class="hint-text">Gifts are earned by real, server-verified completions. Each gift can only be earned once.</p>
+      <ul id="giftList" class="gift-list"><li>Log in to see your gifts.</li></ul>
+    </section>
+
+    <!-- Story --------------------------------------------------------------->
+    <section class="panel" aria-labelledby="storyHeading">
+      <h2 id="storyHeading">Christmas Story</h2>
+      <p id="storyNext" class="hint-text">Log in to follow the story.</p>
+      <ol id="chapterList" class="chapter-list"></ol>
+      <article id="storyText" class="story-text" aria-live="polite"></article>
+    </section>
+
+    <!-- Analytics ----------------------------------------------------------->
+    <section class="panel" aria-labelledby="analyticsHeading">
+      <h2 id="analyticsHeading">Workshop Analytics</h2>
+      <p class="hint-text">Computed from saved MySQL rows. n = sample size. Times: ms for algorithms,
+        seconds for players. Solution length averages solved runs only, because cutoffs have no solution.</p>
+      <button type="button" id="analyticsBtn">Refresh analytics</button>
+      <div class="table-scroll" role="region" aria-labelledby="algoCaption" tabindex="0">
+        <table class="data-table">
+          <caption id="algoCaption">Algorithm performance by board size</caption>
+          <thead><tr><th scope="col">Board</th><th scope="col">Elf</th><th scope="col">n</th><th scope="col">Solved</th>
+            <th scope="col">Cutoffs</th><th scope="col">Avg expanded</th><th scope="col">Avg ms</th>
+            <th scope="col">Avg solution</th></tr></thead>
+          <tbody id="algoBody"><tr><td colspan="8">No data yet.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="table-scroll" role="region" aria-labelledby="puzzleCaption" tabindex="0">
+        <table class="data-table">
+          <caption id="puzzleCaption">Player runs by board and difficulty</caption>
+          <thead><tr><th scope="col">Board</th><th scope="col">Difficulty</th><th scope="col">Runs (n)</th>
+            <th scope="col">Completed</th><th scope="col">Abandoned</th><th scope="col">Assisted %</th>
+            <th scope="col">Avg moves</th><th scope="col">Avg seconds</th></tr></thead>
+          <tbody id="puzzleBody"><tr><td colspan="8">No data yet.</td></tr></tbody>
+        </table>
+      </div>
+      <p id="pictureOut" class="hint-text"></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Team Reedmii · Michael Tewabe &amp; Raif Njie · CSC 4370 Project 3</p>
+  </footer>
+</body>
+</html>
