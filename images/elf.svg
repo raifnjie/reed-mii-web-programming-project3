@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Elf in the workshop">
+  <!-- Original artwork, Team Reedmii. Elf workshop: olive walls, shelves, elf with pointed hat -->
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5b6b4f"/><stop offset="1" stop-color="#3e4a36"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#wall)"/>
+  <!-- wallpaper stripes -->
+  <g stroke="#8c9687" stroke-width="6" opacity="0.35">
+    <path d="M20 0V400M80 0V400M140 0V400M260 0V400M320 0V400M380 0V400"/>
+  </g>
+  <!-- shelf with toys -->
+  <rect x="0" y="70" width="400" height="12" fill="#7a5a3a"/>
+  <rect x="20" y="36" width="34" height="34" fill="#7a3e3e"/><path d="M20 53H54M37 36V70" stroke="#d9ceb8" stroke-width="5"/>
+  <circle cx="95" cy="52" r="18" fill="#bca88e"/><circle cx="95" cy="52" r="8" fill="#7a3e3e"/>
+  <rect x="300" y="30" width="22" height="40" fill="#d9ceb8"/><rect x="326" y="44" width="30" height="26" fill="#8c9687"/>
+  <polygon points="360,70 375,38 390,70" fill="#bca88e"/>
+  <!-- hat -->
+  <path d="M110 190 Q170 40 300 60 Q250 90 280 190 Z" fill="#6f8a4a"/>
+  <path d="M300 60 Q330 70 330 100" stroke="#6f8a4a" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <circle cx="332" cy="108" r="16" fill="#e3c65a"/>
+  <rect x="100" y="178" width="200" height="30" rx="12" fill="#7a3e3e"/>
+  <!-- ears -->
+  <path d="M110 230 L50 190 L118 275 Z" fill="#e8c4a0"/>
+  <path d="M290 230 L350 190 L282 275 Z" fill="#e8c4a0"/>
+  <!-- face -->
+  <ellipse cx="200" cy="260" rx="95" ry="90" fill="#f0d2b0"/>
+  <circle cx="165" cy="245" r="11" fill="#2a2a22"/><circle cx="235" cy="245" r="11" fill="#2a2a22"/>
+  <circle cx="169" cy="241" r="3" fill="#fff"/><circle cx="239" cy="241" r="3" fill="#fff"/>
+  <circle cx="140" cy="285" r="16" fill="#d98b80" opacity="0.6"/><circle cx="260" cy="285" r="16" fill="#d98b80" opacity="0.6"/>
+  <ellipse cx="200" cy="272" rx="10" ry="8" fill="#e0a88c"/>
+  <path d="M165 300 Q200 330 235 300" stroke="#7a3e3e" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <!-- collar -->
+  <path d="M90 400 L130 335 L170 370 L200 340 L230 370 L270 335 L310 400 Z" fill="#7a3e3e"/>
+  <path d="M130 335 L170 370 L200 340 L230 370 L270 335" stroke="#e3c65a" stroke-width="6" fill="none"/>
+  <!-- workbench corners -->
+  <rect x="0" y="360" width="80" height="40" fill="#7a5a3a"/><rect x="320" y="360" width="80" height="40" fill="#7a5a3a"/>
+  <g fill="#d9ceb8"><circle cx="40" cy="120" r="4"/><circle cx="370" cy="140" r="5"/><circle cx="60" cy="300" r="3"/><circle cx="350" cy="320" r="4"/></g>
+</svg>

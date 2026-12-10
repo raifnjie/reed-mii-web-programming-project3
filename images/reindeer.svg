@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Reindeer in a snowy night">
+  <!-- Original artwork, Team Reedmii. Reindeer stable: night sky, snow hills, reindeer head -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#243042"/><stop offset="1" stop-color="#55677a"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#sky)"/>
+  <!-- stars & moon -->
+  <circle cx="335" cy="60" r="30" fill="#f2ead2"/><circle cx="350" cy="52" r="28" fill="#243042"/>
+  <g fill="#f2ead2"><circle cx="40" cy="40" r="3"/><circle cx="110" cy="80" r="2"/><circle cx="250" cy="30" r="3"/><circle cx="290" cy="110" r="2"/><circle cx="60" cy="140" r="2"/><circle cx="380" cy="170" r="3"/></g>
+  <!-- snowy hills -->
+  <path d="M0 320 Q100 270 200 320 T400 300 V400 H0 Z" fill="#e9e3d4"/>
+  <path d="M0 360 Q120 330 230 365 T400 350 V400 H0 Z" fill="#d9ceb8"/>
+  <!-- pine trees -->
+  <g fill="#3e4a36"><polygon points="30,330 55,250 80,330"/><polygon points="330,320 360,230 390,320"/></g>
+  <!-- antlers -->
+  <g stroke="#7a5a3a" stroke-width="12" fill="none" stroke-linecap="round">
+    <path d="M150 140 Q120 90 80 70 M118 100 Q110 70 120 45 M100 82 Q70 80 55 95"/>
+    <path d="M250 140 Q280 90 320 70 M282 100 Q290 70 280 45 M300 82 Q330 80 345 95"/>
+  </g>
+  <!-- ears -->
+  <ellipse cx="125" cy="170" rx="35" ry="16" fill="#8a6244" transform="rotate(-25 125 170)"/>
+  <ellipse cx="275" cy="170" rx="35" ry="16" fill="#8a6244" transform="rotate(25 275 170)"/>
+  <!-- head -->
+  <path d="M140 150 Q200 120 260 150 Q285 230 245 300 Q200 345 155 300 Q115 230 140 150 Z" fill="#9b7050"/>
+  <ellipse cx="200" cy="290" rx="55" ry="40" fill="#c9a27c"/>
+  <circle cx="170" cy="205" r="12" fill="#1e1a16"/><circle cx="230" cy="205" r="12" fill="#1e1a16"/>
+  <circle cx="174" cy="200" r="4" fill="#fff"/><circle cx="234" cy="200" r="4" fill="#fff"/>
+  <!-- glowing red nose -->
+  <circle cx="200" cy="268" r="30" fill="#c0392b" opacity="0.3"/>
+  <circle cx="200" cy="268" r="20" fill="#b03a2e"/><circle cx="193" cy="261" r="6" fill="#f0a39a"/>
+  <path d="M178 310 Q200 325 222 310" stroke="#5a3d2b" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <!-- collar with bell -->
+  <path d="M150 330 Q200 360 250 330 L255 350 Q200 380 145 350 Z" fill="#7a3e3e"/>
+  <circle cx="200" cy="370" r="13" fill="#e3c65a"/>
+</svg>
